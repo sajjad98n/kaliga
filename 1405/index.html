@@ -377,7 +377,7 @@
   let dataPromise,accountPromise,schedulePromise;
   const data=()=>dataPromise||(dataPromise=loadScript('season-data-1405.js?v=7').catch(e=>{dataPromise=null;throw e;}));
   const account=()=>accountPromise||(accountPromise=loadScript('account-1405.js?v=7').catch(e=>{accountPromise=null;throw e;}));
-  const schedule=()=>schedulePromise||(schedulePromise=loadScript('schedule-1405.js?v=7').catch(e=>{schedulePromise=null;throw e;}));
+  const schedule=()=>schedulePromise||(schedulePromise=loadScript('schedule-1405.js?v=9').catch(e=>{schedulePromise=null;throw e;}));
   let lastError=null;
   function showError(page,error){
     console.warn('Kaliga section bootstrap:',page,error);
@@ -390,13 +390,25 @@
     const btn=document.createElement('button');btn.className='btn ghost';btn.type='button';btn.textContent='تلاش دوباره';
     btn.addEventListener('click',()=>{box.remove();activate(page);});box.append(msg,btn);
   }
+  // The public match view uses a small JSON snapshot, not the Supabase SDK.
+  // Interactive account / predictions load only on demand.
+  window.KALIGA_1405_ENSURE_CONFIG=ensureConfig;
+  window.KALIGA_1405_ENSURE_INTERACTIVE=async()=>{
+    await Promise.all([ensureConfig(),ensureSupabase()]);
+    await account();
+    const cfg=window.KALIGA_GOL_CONFIG;
+    return window.KaligaMember?.db||window.KALIGA_1405_DB||
+      (window.KALIGA_1405_DB=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey));
+  };
   async function activate(page){
     if(!['standings','teams','news','media','matches','profile'].includes(page))return;
     try{
-      await Promise.all([ensureConfig(),ensureSupabase()]);
-      if(['standings','teams','news','media'].includes(page))await data();
-      if(['matches','profile'].includes(page))await account();
       if(page==='matches')await schedule();
+      else{
+        await Promise.all([ensureConfig(),ensureSupabase()]);
+        if(['standings','teams','news','media'].includes(page))await data();
+        if(page==='profile')await account();
+      }
       document.getElementById(page)?.querySelector('.kh-boot-error')?.remove();
     }catch(error){showError(page,error);}
   }
@@ -405,6 +417,7 @@
   if(initial!=='home')activate(initial);
   // Warm the dependency without blocking page paint; users can navigate immediately.
   window.addEventListener('load',()=>{
+    if(['home','matches'].includes(window.KALIGA_1405_PAGE))return;
     const net=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     if(net?.saveData || /^(slow-2g|2g)$/.test(net?.effectiveType||''))return;
     const warm=()=>ensureSupabase().catch(e=>console.warn('Supabase preload:',e.message));

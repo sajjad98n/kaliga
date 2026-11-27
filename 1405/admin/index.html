@@ -11,12 +11,13 @@
 @media(max-width:800px){.two,.three{grid-template-columns:1fr}.preview{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:16px}.tabs .tab{padding:10px 13px}.top-inner{align-items:flex-start}.head h1{font-size:24px}}
 @media(max-width:480px){.preview{grid-template-columns:repeat(2,minmax(0,1fr))}.record-head{flex-direction:column}.top-links{display:grid}.identity strong{font-size:16px}}
 </style>
+<link rel="stylesheet" href="analytics-tab.css?v=2">
 </head><body>
 <header class="top"><div class="wrap top-inner"><div class="identity"><img src="../../logo.png" alt="کالیگا"><div><strong>مدیریت فصل ۱۴۰۵</strong><span>رسانه، اطلاعیه، تیم‌ها و مسابقات</span></div></div><div class="top-links"><a href="../" target="_blank" rel="noopener">نمایش صفحه فصل ↗</a><a href="../../gol-koochik/admin/">مدیریت اصلی</a></div></div></header>
 <div id="gate" class="panel gate" hidden><h1>🔐 ورود مدیر لازم است</h1><p id="gate-message">برای انتشار پست باید ابتدا با حساب مدیر سایت وارد شوید. پس از ورود به مدیریت اصلی، از همان‌جا به این بخش برگردید.</p><a class="btn" href="../../gol-koochik/admin/">رفتن به صفحه ورود مدیر</a></div>
 <main id="app" class="wrap" hidden>
   <div class="head"><h1>اتاق فرمان فصل ۱۴۰۵</h1><p>همه‌چیز را همین‌جا مدیریت کن؛ تغییرات بعد از ذخیره در صفحه عمومی فصل نمایش داده می‌شوند.</p><span class="badge" id="signed-admin">مدیر تأیید شد</span></div>
-  <nav class="tabs" aria-label="بخش‌های مدیریت"><button class="tab active" type="button" data-tab="posts">📸 ساخت پست</button><button class="tab" type="button" data-tab="posts-list">🗂 پست‌های من</button><button class="tab" type="button" data-tab="announcements">📣 اطلاعیه‌ها</button><button class="tab" type="button" data-tab="teams">👕 تیم‌ها</button><button class="tab" type="button" data-tab="matches">⚽ مسابقات</button></nav>
+  <nav class="tabs" aria-label="بخش‌های مدیریت"><button class="tab active" type="button" data-tab="posts">📸 ساخت پست</button><button class="tab" type="button" data-tab="posts-list">🗂 پست‌های من</button><button class="tab" type="button" data-tab="announcements">📣 اطلاعیه‌ها</button><button class="tab" type="button" data-tab="teams">👕 تیم‌ها</button><button class="tab" type="button" data-tab="matches">⚽ مسابقات</button><button class="tab" type="button" data-tab="analytics">📊 آمار بازدید</button></nav>
 
   <section id="tab-posts" class="tab-panel">
     <div class="panel"><h2>ساخت پست جدید</h2><p class="intro">مثل اینستاگرام: عنوان و کپشن بنویس، یک عکس یا چند عکس یا ویدئو انتخاب کن و منتشرش کن.</p>
@@ -49,6 +50,71 @@
     <div class="three"><div class="field"><label for="match-status">وضعیت بازی</label><select id="match-status"><option value="scheduled">برنامه‌ریزی‌شده</option><option value="live">در حال برگزاری</option><option value="finished">تمام‌شده</option></select></div><div class="field"><label for="match-home-score">گل میزبان</label><input id="match-home-score" type="number" min="0" max="99" placeholder="بعد از بازی"></div><div class="field"><label for="match-away-score">گل میهمان</label><input id="match-away-score" type="number" min="0" max="99" placeholder="بعد از بازی"></div></div>
     <div class="checks"><label><input id="match-published" type="checkbox" checked> نمایش بازی در سایت</label><label><input id="match-predictions-locked" type="checkbox"> بستن دستی پیش‌بینی این مسابقه</label></div><div class="actions"><button type="submit" class="btn">ذخیره بازی / نتیجه</button><button type="reset" class="btn ghost">بازی جدید</button></div><div class="message" id="match-message" role="status"></div></form></div><div class="panel"><h2>بازی‌های ثبت‌شده</h2><div class="field" style="margin-bottom:14px"><label for="match-week-filter">نمایش هفته</label><select id="match-week-filter"><option value="all">همه هفته‌ها</option><option value="1">هفته اول</option><option value="2">هفته دوم</option><option value="3">هفته سوم</option><option value="4">هفته چهارم</option><option value="5">هفته پنجم</option><option value="6">هفته ششم</option><option value="7">هفته هفتم</option><option value="8">هفته هشتم</option><option value="9">هفته نهم</option><option value="10">هفته دهم</option><option value="11">هفته یازدهم</option></select></div><div id="matches-list" class="cards"></div></div>
   </section>
+<section id="tab-analytics" class="tab-panel kaliga-analytics" hidden aria-label="آمار بازدید سایت">
+
+<div class="report-heading">
+<div>
+<p class="eyebrow">KALIGA / ANALYTICS</p>
+<h1>گزارش آمار بازدید کالیگا</h1>
+<p class="muted" id="ka-report-subtitle">آمار ثبت‌شده صفحات سایت، بر اساس ساعت ایران</p>
+</div>
+<div class="report-mark"><span class="mark-dot"></span> گزارش ترافیک سایت</div>
+</div>
+<section aria-label="بازه گزارش و خروجی‌ها" class="controls card no-print">
+<div aria-label="بازه زمانی" class="segmented" role="group">
+<button aria-pressed="true" class="segment active" data-ka-range="30" type="button">۳۰ روز اخیر</button>
+<button aria-pressed="false" class="segment" data-ka-range="90" type="button">۹۰ روز اخیر</button>
+<button aria-pressed="false" class="segment" data-ka-range="custom" type="button">تاریخ دلخواه</button>
+</div>
+<div class="custom-range hidden" id="ka-custom-range">
+<label>از تاریخ میلادی <input aria-label="تاریخ شروع" id="ka-date-from" type="date"/></label>
+<label>تا تاریخ میلادی <input aria-label="تاریخ پایان" id="ka-date-to" type="date"/></label>
+<button class="quiet-button" id="ka-apply-range" type="button">اعمال</button>
+</div>
+<div class="action-group">
+<button class="quiet-button" id="ka-refresh" type="button">به‌روزرسانی</button>
+<button class="quiet-button" id="ka-export-csv" type="button">خروجی CSV</button>
+<button class="primary-button" id="ka-export-pdf" type="button">گزارش PDF</button>
+</div>
+<p aria-live="polite" class="controls-message" id="ka-status" role="status"></p>
+</section>
+<section aria-label="شاخص‌های بازدید" class="kpi-grid">
+<article class="kpi card"><p class="kpi-label">کل بازدید صفحات <span>PAGE VIEWS</span></p><strong id="ka-kpi-views">—</strong><p class="kpi-foot">هر بار بازشدن صفحه</p></article>
+<article class="kpi card"><p class="kpi-label">بازدیدکننده یکتا <span>VISITORS</span></p><strong id="ka-kpi-visitors">—</strong><p class="kpi-foot">تخمین بر اساس شناسه مرورگر</p></article>
+<article class="kpi card"><p class="kpi-label">میانگین بازدید روزانه <span>DAILY AVG.</span></p><strong id="ka-kpi-average">—</strong><p class="kpi-foot">میانگین در بازه انتخاب‌شده</p></article>
+<article class="kpi card"><p class="kpi-label">روزهای بازه <span>PERIOD</span></p><strong id="ka-kpi-days">—</strong><p class="kpi-foot">با احتساب ابتدا و انتهای بازه</p></article>
+</section>
+<section aria-labelledby="trend-title" class="card trend-card">
+<div class="section-header"><div><p class="eyebrow">روند ترافیک</p><h2 id="ka-trend-title">نمودار بازدید روزانه</h2></div><span class="legend"><i></i> تعداد بازدید</span></div>
+<div aria-live="polite" class="chart-wrap" id="ka-trend-chart"></div>
+<div class="day-detail" id="ka-day-detail">روی یکی از نقاط نمودار کلیک کنید تا آمار همان روز نمایش داده شود.</div>
+</section>
+<div class="analytics-grid">
+<section aria-labelledby="pages-title" class="card">
+<div class="section-header"><div><p class="eyebrow">محتوای پرمخاطب</p><h2 id="ka-pages-title">صفحات پربازدید</h2></div><span class="muted small">بر اساس بازدید</span></div>
+<div class="ranked-list" id="ka-pages-list"></div>
+</section>
+<section aria-labelledby="sources-title" class="card">
+<div class="section-header"><div><p class="eyebrow">مسیر ورود</p><h2 id="ka-sources-title">منابع ارجاع</h2></div><span class="muted small">شامل جابه‌جایی داخلی</span></div>
+<div class="ranked-list" id="ka-sources-list"></div>
+</section>
+</div>
+<div class="analytics-grid secondary-grid">
+<section aria-labelledby="devices-title" class="card">
+<div class="section-header"><div><p class="eyebrow">نوع دستگاه</p><h2 id="ka-devices-title">ترکیب دستگاه‌ها</h2></div></div>
+<div class="device-list" id="ka-devices-list"></div>
+</section>
+<section aria-labelledby="hours-title" class="card">
+<div class="section-header"><div><p class="eyebrow">ساعت ایران</p><h2 id="ka-hours-title">ساعت‌های پرتردد</h2></div></div>
+<div class="hour-chart" id="ka-hours-chart"></div>
+</section>
+</div>
+<footer class="report-footer">
+<p>منبع: داده‌های ثبت‌شده سایت کالیگا · بازدید صفحات با افراد یکتا یکسان نیست · بازدیدکننده یکتا تخمین مبتنی بر شناسه مرورگر است.</p>
+<p>kaliga.ir</p>
+</footer>
+
+</section>
 </main>
 <footer class="wrap footer">مدیریت فصل ۱۴۰۵ • کالیگا</footer>
 <script src="../../gol-koochik/config.js?v=8"></script><script src="../../gol-koochik/common.js?v=8"></script>
@@ -129,4 +195,5 @@ try{await Promise.all([loadPosts(),loadAnnouncements(),loadTeams()]);await loadM
 })();
 </script>
 <script defer src="../admin-dashboard.js?v=5"></script>
+<script defer src="analytics-tab.js?v=2"></script>
 </body></html>
