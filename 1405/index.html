@@ -377,7 +377,7 @@
   let dataPromise,accountPromise,schedulePromise;
   const data=()=>dataPromise||(dataPromise=loadScript('season-data-1405.js?v=7').catch(e=>{dataPromise=null;throw e;}));
   const account=()=>accountPromise||(accountPromise=loadScript('account-1405.js?v=7').catch(e=>{accountPromise=null;throw e;}));
-  const schedule=()=>schedulePromise||(schedulePromise=loadScript('schedule-1405.js?v=9').catch(e=>{schedulePromise=null;throw e;}));
+  const schedule=()=>schedulePromise||(schedulePromise=loadScript('schedule-1405.js?v=10').catch(e=>{schedulePromise=null;throw e;}));
   let lastError=null;
   function showError(page,error){
     console.warn('Kaliga section bootstrap:',page,error);

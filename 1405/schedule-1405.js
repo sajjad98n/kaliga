@@ -1,5 +1,5 @@
-/* Kaliga 1405 • Static-first public match centre • v9
-   Public fixture display uses /1405/data/matches-public.json.
+/* Kaliga 1405 • Live-first public match centre • v10
+   Public fixture display reads Supabase first; the static JSON is an offline fallback.
    Polls are a separate, non-blocking REST RPC. Auth loads only after a prediction click.
    Supabase remains the authority for accepting a prediction and enforcing kickoff time. */
 (() => {
@@ -11,9 +11,9 @@
   const el = (tag, cls='', text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=String(text);return n;};
   const formatDate = date => date ? new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'long',day:'numeric'}).format(new Date(date)) : 'تاریخ نامشخص';
   const clock = m => m.kickoff_time ? fa(String(m.kickoff_time).slice(0,5)) : m.kickoff_at ? new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(m.kickoff_at)) : '';
-  const publicFile = 'data/matches-public.json';
+  const publicFile = '/1405/data/matches-public.json';
   const projection = 'id,week_number,match_number,match_date,kickoff_time,kickoff_at,home_team_id,away_team_id,round_label,venue,status,home_score,away_score,published,predictions_locked';
-  let games=[],teams=new Map(),summaries=new Map(),myGuesses=new Map(),week=1,selected=null,ready=false,pollReady=false,pollUnavailable=false,db=null,loadingPrediction=false;
+  let usingSnapshot=false,games=[],teams=new Map(),summaries=new Map(),myGuesses=new Map(),week=1,selected=null,ready=false,pollReady=false,pollUnavailable=false,db=null,loadingPrediction=false;
   const css=el('style');css.textContent=`
   .km-schedule{display:grid;gap:18px;min-width:0}.km-schedule *{min-width:0}
   .km-week-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#3c665e transparent}
@@ -115,7 +115,7 @@
       rest('season_1405_matches?select='+encodeURIComponent(projection)+'&published=eq.true&limit=500'),
       rest('season_1405_teams?select='+encodeURIComponent('id,name,short_name,logo_path')+'&limit=100')
     ]);
-    return {matches:m,teams:t};
+    return useSnapshot({schema:1,ready:true,matches:m,teams:t.map(team=>({...team,name:team.name==='اومن'?'چالدشت':team.name}))});
   }
   async function refreshPoll(){
     try{const rows=await rest('rpc/kaliga_1405_poll',{method:'POST'});summaries=new Map((rows||[]).map(x=>[x.match_id,x]));pollReady=true;pollUnavailable=false;}
@@ -190,6 +190,7 @@
   function render(){
     if(!ready)return;
     const host=el('div','km-schedule'),nav=el('div','km-week-tabs');host.dataset.kaligaFixture='1';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','انتخاب هفته مسابقات');
+    if(usingSnapshot)host.append(el('div','km-guide','ارتباط زنده برقرار نیست؛ آخرین نسخه منتشرشده نمایش داده می‌شود و ممکن است نتایج جدید در آن نباشد. برای دریافت نتایج جدید صفحه را تازه کنید.'));
     const options=Array.from({length:11},(_,i)=>i+1);if(games.some(x=>!x.week_number||Number(x.week_number)>11))options.push(0);
     for(const n of options){const b=el('button','',n===0?'سایر بازی‌ها':'هفته '+weeks[n]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(week===n));b.onclick=()=>{const left=nav.scrollLeft;week=n;selected=null;render();root.querySelector('.km-week-tabs').scrollLeft=left;};nav.append(b);}host.append(nav);
     const items=games.filter(m=>week===0?(!m.week_number||Number(m.week_number)>11):Number(m.week_number)===week).sort((a,b)=>Number(a.match_number||999)-Number(b.match_number||999));
@@ -203,8 +204,8 @@
   async function load(){
     try{
       let payload;
-      try{payload=await loadPublic();}
-      catch(e){console.info('Public fixture snapshot unavailable, using read-only fallback:',e.message);payload=await loadLiveFallback();}
+      try{payload=await loadLiveFallback();usingSnapshot=false;}
+      catch(e){console.info('Live fixtures unavailable, using last published snapshot:',e.message);payload=await loadPublic();usingSnapshot=true;}
       games=payload.matches.filter(m=>m.published);teams=new Map(payload.teams.map(t=>[t.id,t]));
       const gameTime=m=>m.kickoff_at?Date.parse(m.kickoff_at):m.match_date?Date.parse(m.match_date+'T23:59:00+03:30'):Infinity;
       const upcoming=games.filter(m=>m.status==='scheduled'&&(gameTime(m)>Date.now())).sort((a,b)=>gameTime(a)-gameTime(b))[0];
